@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Node.js CI
+        if: hashFiles('package.json') != ''
+        run: |
+          npm ci
+          if npm run | grep -q "test"; then
+            npm run test
+          else
+            echo "No npm test script found, skipping tests."
+          fi
+
+      - name: PHP CI
+        if: hashFiles('composer.json') != ''
+        run: |
+          composer install
+          if composer run-script --list | grep -q "test"; then
+            composer run-script test
+          else
+            echo "No composer test script found, skipping tests."
+          fi
